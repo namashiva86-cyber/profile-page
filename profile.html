@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <style>
+        .profile-card {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .avatar-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .avatar-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            border-radius: 50%;
+        }
+
+        .avatar-container:hover .avatar-overlay {
+            opacity: 1;
+        }
+
+        .skill-tag {
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            margin: 2px;
+            display: inline-block;
+        }
+
+        .social-link {
+            transition: transform 0.3s ease;
+        }
+
+        .social-link:hover {
+            transform: scale(1.1);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .section-header {
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 0.875rem;
+            margin-top: 4px;
+        }
+
+        .success-message {
+            color: #10b981;
+            font-size: 0.875rem;
+            margin-top: 4px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            z-index: 1000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+
+        .tab-button.active {
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-4xl mx-auto">
+            <!-- Header -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-3xl font-bold text-gray-800">
+                        <i class="fas fa-user-circle mr-3 text-blue-600"></i>
+                        Profile Management System
+                    </h1>
+                    <button id="editToggle"
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-edit mr-2"></i>Edit Profile
+                    </button>
+                </div>
+            </div>
+
+            <!-- Profile Card -->
+            <div class="bg-white rounded-lg profile-card p-8">
+                <!-- Profile Header -->
+                <div class="https://www.instagram.com/p/DK6ejPivqZ8/?igsh=dHJxajd0dzUxbGFs">
+                    <div class="avatar-container">
+                        <img id="avatarImage" src="https://www.instagram.com/p/DK6ejPivqZ8/?igsh=dHJxajd0dzUxbGFs"
+                            alt="Profile Avatar" class="w-32 h-32 rounded-full object-cover border-4 border-blue-500">
+                        <div class="avatar-overlay">
+                            <i class="fas fa-camera text-white text-2xl"></i>
+                        </div>
+                        <input type="file" id="avatarInput" accept="image/*" class="hidden">
+                    </div>
+
+                    <div class="flex-1 text-center md:text-left">
+                        <h2 id="fullName" class="text-4xl font-bold text-gray-800 mb-2">John Doe</h2>
+                        <p id="jobTitle" class="text-xl text-blue-600 mb-4">Senior Software Engineer</p>
+                        <p id="bio" class="text-gray-600 leading-relaxed">
+                            Passionate software engineer with 5+ years of experience in full-stack development.
+                            Specialized in React, Node.js, and cloud technologies. Always eager to learn and tackle new
+                            challenges.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="mb-8">
+                    <div class="flex border-b border-gray-200">
+                        <button class="tab-button active px-6 py-3 font-medium rounded-t-lg" data-tab="personal">
+                            <i class="fas fa-user mr-2"></i>Personal Info
+                        </button>
+                        <button class="tab-button px-6 py-3 font-medium rounded-t-lg" data-tab="contact">
+                            <i class="fas fa-envelope mr-2"></i>Contact
+                        </button>
+                        <button class="tab-button px-6 py-3 font-medium rounded-t-lg" data-tab="skills">
+                            <i class="fas fa-code mr-2"></i>Skills
+                        </button>
+                        <button class="tab-button px-6 py-3 font-medium rounded-t-lg" data-tab="social">
+                            <i class="fas fa-share-alt mr-2"></i>Social
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tab Content -->
+                <div id="tabContent">
+                    <!-- Personal Info Tab -->
+                    <div id="personal" class="tab-content fade-in">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="form-group">
+                                <label class="block text-gray-700 font-medium mb-2">First Name</label>
+                                <input type="text" id="firstName"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    value="John" readonly>
+                                <div class="error-message hidden"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="block text-gray-700 font-medium mb-2">Last Name</label>
+                                <input type="text" id="lastName"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    value="Doe" readonly>
+                                <div class="error-message hidden"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="block text-gray-700 font-medium mb-2">Date of Birth</label>
+                                <input type="date" id="dateOfBirth"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    value="1990-01-15" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label class="block text-gray-700 font-medium mb-2">Gender</label>
+                                <select id="gender"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    disabled>
+                                    <option value="male" selected>Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="block text-gray-700 font-medium mb-2">Nationality</label>
+                                <input type="text" id="nationality"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    value="American" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label class="block text-gray-700 font-medium mb-2">Languages</label>
+                                <input type="text" id="languages"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    value="English, Spanish, French" readonly>
+                            </div>
+                            <div class="form-group md:col-span-2">
+                                <label class="block text-gray-700 font-medium mb-2">Job Title</label>
+                                <input type="text" id="jobTitleInput"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    value="Senior Software Engineer" readonly>
+                            </div>
+                            <div class="form-group md:col-span-2">
+                                <label class="block text-gray-700 font-medium mb-2">Bio</label>
+                                <textarea id="bioInput" rows="4"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+                                    readonly>Passionate software engineer with 5+ years of experience in full-stack development. Specialized in React, Node.js, and cloud technologies. Always eager to learn and tackle new challenges.</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Tab -->
+                    <div id="contact" class="tab-content hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="form-group">
+                                <label class="block text-gray-700 font-medium mb-2">Email</label>
+                                <input type="email" id="email"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    value="john.doe@email.com" readonly>
+                                <div class="error-message hidden"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="block text-gray-700 font-medium mb-2">Phone</label>
+                                <input type="tel" id="phone"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    value="+1 (555) 123-4567" readonly>
+                                <div class="error-message hidden"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="block text-gray-700 font-medium mb-2">Website</label>
+                                <input type="url" id="website"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    value="https://johndoe.dev" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label class="block text-gray-700 font-medium mb-2">Company</label>
+                                <input type="text" id="company"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    value="Tech Solutions Inc." readonly>
+                            </div>
+                            <div class="form-group md:col-span-2">
+                                <label class="block text-gray-700 font-medium mb-2">Address</label>
+                                <textarea id="address" rows="3"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+                                    readonly>123 Main Street, Suite 100
+San Francisco, CA 94102
+United States</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Skills Tab -->
+                    <div id="skills" class="tab-content hidden">
+                        <div class="mb-6">
+                            <h3 class="text-xl font-semibold text-gray-800 section-header">Technical Skills</h3>
+                            <div class="space-y-4">
+                                <div class="skill-item">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-medium">JavaScript</span>
+                                        <span class="text-sm text-gray-600">95%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 95%"></div>
+                                    </div>
+                                </div>
+                                <div class="skill-item">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-medium">React</span>
+                                        <span class="text-sm text-gray-600">90%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 90%"></div>
+                                    </div>
+                                </div>
+                                <div class="skill-item">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-medium">Node.js</span>
+                                        <span class="text-sm text-gray-600">85%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 85%"></div>
+                                    </div>
+                                </div>
+                                <div class="skill-item">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="font-medium">Python</span>
+                                        <span class="text-sm text-gray-600">80%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 80%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <h3 class="text-xl font-semibold text-gray-800 section-header">Technologies</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="skill-tag">React</span>
+                                <span class="skill-tag">Vue.js</span>
+                                <span class="skill-tag">Node.js</span>
+                                <span class="skill-tag">Express</span>
+                                <span class="skill-tag">MongoDB</span>
+                                <span class="skill-tag">PostgreSQL</span>
+                                <span class="skill-tag">AWS</span>
+                                <span class="skill-tag">Docker</span>
+                                <span class="skill-tag">Kubernetes</span>
+                                <span class="skill-tag">Git</span>
+                                <span class="skill-tag">TypeScript</span>
+                                <span class="skill-tag">GraphQL</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <h3 class="text-xl font-semibold text-gray-800 section-header">Certifications</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-certificate text-blue-600"></i>
+                                    <div>
+                                        <h4 class="font-medium">AWS Solutions Architect</h4>
+                                        <p class="text-sm text-gray-600">Amazon Web Services - 2023</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-certificate text-blue-600"></i>
+                                    <div>
+                                        <h4 class="font-medium">Google Cloud Professional Developer</h4>
+                                        <p class="text-sm text-gray-600">Google Cloud - 2022</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-certificate text-blue-600"></i>
+                                    <div>
+                                        <h4 class="font-medium">React Developer Certification</h4>
+                                        <p class="text-sm text-gray-600">Meta - 2021</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Social Tab -->
+                    <div id="social" class="tab-content hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="form-group">
+                                <label class="block text-gray-700 font-medium mb-2">LinkedIn</label>
+                                <input type="url" id="linkedin"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    value="https://linkedin.com/in/johndoe" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label class="block text-gray-700 font-medium mb-2">GitHub</label>
+                                <input type="url" id="github"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    value="https://github.com/johndoe" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label class="block text-gray-700 font-medium mb-2">Twitter</label>
+                                <input type="url" id="twitter"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    value="https://twitter.com/johndoe" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label class="block text-gray-700 font-medium mb-2">Instagram</label>
+                                <input type="url" id="instagram"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    value="https://instagram.com/johndoe" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label class="block text-gray-700 font-medium mb-2">YouTube</label>
+                                <input type="url" id="youtube"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    value="https://youtube.com/johndoe" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label class="block text-gray-700 font-medium mb-2">Medium</label>
+                                <input type="url" id="medium"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    value="https://medium.com/@johndoe" readonly>
+                            </div>
+                        </div>
+
+                        <div class="mt-8">
+                            <h3 class="text-xl font-semibold text-gray-800 section-header">Quick Links</h3>
+                            <div class="flex flex-wrap gap-4">
+                                <a href="#"
+                                    class="social-link bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                                    <i class="fab fa-linkedin mr-2"></i>LinkedIn
+                                </a>
+                                <a href="#"
+                                    class="social-link bg-gray-800 text-white px-4 py-2 rounded-lg hover:bg-gray-900 transition-colors">
+                                    <i class="fab fa-github mr-2"></i>GitHub
+                                </a>
+                                <a href="#"
+                                    class="social-link bg-blue-400 text-white px-4 py-2 rounded-lg hover:bg-blue-500 transition-colors">
+                                    <i class="fab fa-twitter mr-2"></i>Twitter
+                                </a>
+                                <a href="#"
+                                    class="social-link bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-lg hover:from-purple-600 hover:to-pink-600 transition-colors">
+                                    <i class="fab fa-instagram mr-2"></i>Instagram
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div id="actionButtons" class="mt-8 hidden">
+                    <div class="flex justify-end gap-4">
+                        <button id="cancelEdit"
+                            class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                            <i class="fas fa-times mr-2"></i>Cancel
+                        </button>
+                        <button id="saveProfile"
+                            class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                            <i class="fas fa-save mr-2"></i>Save Changes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <span id="notificationText"></span>
+    </div>
+
+    <script>
+        // Profile Data Management
+        class ProfileManager {
+            constructor() {
+                this.isEditing = false;
+                this.currentTab = 'personal';
+                this.originalData = {};
+                this.init();
+            }
+
+            init() {
+                this.loadProfileData();
+                this.setupEventListeners();
+                this.setupTabs();
+                this.setupValidation();
+            }
+
+            loadProfileData() {
+                const savedData = localStorage.getItem('userProfile');
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    this.populateForm(data);
+                }
+            }
+
+            saveProfileData() {
+                const data = this.collectFormData();
+                localStorage.setItem('userProfile', JSON.stringify(data));
+            }
+
+            collectFormData() {
+                return {
+                    firstName: document.getElementById('firstName').value,
+                    lastName: document.getElementById('lastName').value,
+                    jobTitle: document.getElementById('jobTitleInput').value,
+                    bio: document.getElementById('bioInput').value,
+                    dateOfBirth: document.getElementById('dateOfBirth').value,
+                    gender: document.getElementById('gender').value,
+                    nationality: document.getElementById('nationality').value,
+                    languages: document.getElementById('languages').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value,
+                    website: document.getElementById('website').value,
+                    company: document.getElementById('company').value,
+                    address: document.getElementById('address').value,
+                    linkedin: document.getElementById('linkedin').value,
+                    github: document.getElementById('github').value,
+                    twitter: document.getElementById('twitter').value,
+                    instagram: document.getElementById('instagram').value,
+                    youtube: document.getElementById('youtube').value,
+                    medium: document.getElementById('medium').value,
+                    avatar: document.getElementById('avatarImage').src
+                };
+            }
+
+            populateForm(data) {
+                Object.keys(data).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        element.value = data[key];
+                    }
+                });
+
+                if (data.avatar) {
+                    document.getElementById('avatarImage').src = data.avatar;
+                }
+
+                this.updateDisplayElements();
+            }
+
+            updateDisplayElements() {
+                const firstName = document.getElementById('firstName').value;
+                const lastName = document.getElementById('lastName').value;
+                const jobTitle = document.getElementById('jobTitleInput').value;
+                const bio = document.getElementById('bioInput').value;
+
+                document.getElementById('fullName').textContent = `${firstName} ${lastName}`;
+                document.getElementById('jobTitle').textContent = jobTitle;
+                document.getElementById('bio').textContent = bio;
+            }
+
+            setupEventListeners() {
+                // Edit toggle
+                document.getElementById('editToggle').addEventListener('click', () => {
+                    this.toggleEditMode();
+                });
+
+                // Cancel edit
+                document.getElementById('cancelEdit').addEventListener('click', () => {
+                    this.cancelEdit();
+                });
+
+                // Save profile
+                document.getElementById('saveProfile').addEventListener('click', () => {
+                    this.saveProfile();
+                });
+
+                // Avatar upload
+                document.getElementById('avatarImage').addEventListener('click', () => {
+                    if (this.isEditing) {
+                        document.getElementById('avatarInput').click();
+                    }
+                });
+
+                document.getElementById('avatarInput').addEventListener('change', (e) => {
+                    this.handleAvatarUpload(e);
+                });
+
+                // Real-time validation
+                document.querySelectorAll('input, textarea, select').forEach(element => {
+                    element.addEventListener('blur', (e) => {
+                        this.validateField(e.target);
+                    });
+                });
+            }
+
+            setupTabs() {
+                document.querySelectorAll('.tab-button').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const tab = e.target.dataset.tab;
+                        this.switchTab(tab);
+                    });
+                });
+            }
+
+            switchTab(tabName) {
+                // Update active tab button
+                document.querySelectorAll('.tab-button').forEach(button => {
+                    button.classList.remove('active');
+                });
+                document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+                // Show corresponding tab content
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.add('hidden');
+                });
+                document.getElementById(tabName).classList.remove('hidden');
+                document.getElementById(tabName).classList.add('fade-in');
+
+                this.currentTab = tabName;
+            }
+
+            toggleEditMode() {
+                this.isEditing = !this.isEditing;
+                const editButton = document.getElementById('editToggle');
+                const actionButtons = document.getElementById('actionButtons');
+
+                if (this.isEditing) {
+                    this.originalData = this.collectFormData();
+                    editButton.innerHTML = '<i class="fas fa-eye mr-2"></i>View Mode';
+                    editButton.classList.add('bg-gray-600', 'hover:bg-gray-700');
+                    editButton.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                    actionButtons.classList.remove('hidden');
+                    this.enableFormFields();
+                } else {
+                    editButton.innerHTML = '<i class="fas fa-edit mr-2"></i>Edit Profile';
+                    editButton.classList.remove('bg-gray-600', 'hover:bg-gray-700');
+                    editButton.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                    actionButtons.classList.add('hidden');
+                    this.disableFormFields();
+                }
+            }
+
+            enableFormFields() {
+                document.querySelectorAll('input, textarea, select').forEach(field => {
+                    field.removeAttribute('readonly');
+                    field.removeAttribute('disabled');
+                });
+                document.getElementById('avatarImage').style.cursor = 'pointer';
+            }
+
+            disableFormFields() {
+                document.querySelectorAll('input, textarea, select').forEach(field => {
+                    if (field.tagName === 'SELECT') {
+                        field.setAttribute('disabled', 'true');
+                    } else {
+                        field.setAttribute('readonly', 'true');
+                    }
+                });
+                document.getElementById('avatarImage').style.cursor = 'default';
+            }
+
+            cancelEdit() {
+                this.populateForm(this.originalData);
+                this.toggleEditMode();
+                this.clearValidationErrors();
+            }
+
+            saveProfile() {
+                if (this.validateForm()) {
+                    this.saveProfileData();
+                    this.updateDisplayElements();
+                    this.toggleEditMode();
+                    this.showNotification('Profile updated successfully!', 'success');
+                }
+            }
+
+            validateForm() {
+                let isValid = true;
+                const requiredFields = ['firstName', 'lastName', 'email', 'phone'];
+
+                requiredFields.forEach(fieldId => {
+                    const field = document.getElementById(fieldId);
+                    if (!this.validateField(field)) {
+                        isValid = false;
+                    }
+                });
+
+                return isValid;
+            }
+
+            validateField(field) {
+                const value = field.value.trim();
+                const errorElement = field.parentElement.querySelector('.error-message');
+                let isValid = true;
+                let errorMessage = '';
+
+                // Clear previous errors
+                errorElement.classList.add('hidden');
+                field.classList.remove('border-red-500');
+
+                // Required field validation
+                if (['firstName', 'lastName', 'email', 'phone'].includes(field.id) && !value) {
+                    errorMessage = 'This field is required';
+                    isValid = false;
+                }
+
+                // Email validation
+                if (field.id === 'email' && value) {
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(value)) {
+                        errorMessage = 'Please enter a valid email address';
+                        isValid = false;
+                    }
+                }
+
+                // Phone validation
+                if (field.id === 'phone' && value) {
+                    const phoneRegex = /^[\+]?[\d\s\-\(\)]{10,}$/;
+                    if (!phoneRegex.test(value)) {
+                        errorMessage = 'Please enter a valid phone number';
+                        isValid = false;
+                    }
+                }
+
+                // URL validation
+                if (['website', 'linkedin', 'github', 'twitter', 'instagram', 'youtube', 'medium'].includes(field.id) && value) {
+                    try {
+                        new URL(value);
+                    } catch {
+                        errorMessage = 'Please enter a valid URL';
+                        isValid = false;
+                    }
+                }
+
+                // Show error if validation failed
+                if (!isValid) {
+                    errorElement.textContent = errorMessage;
+                    errorElement.classList.remove('hidden');
+                    field.classList.add('border-red-500');
+                }
+
+                return isValid;
+            }
+
+            clearValidationErrors() {
+                document.querySelectorAll('.error-message').forEach(error => {
+                    error.classList.add('hidden');
+                });
+                document.querySelectorAll('input, textarea, select').forEach(field => {
+                    field.classList.remove('border-red-500');
+                });
+            }
+
+            handleAvatarUpload(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            document.getElementById('avatarImage').src = e.target.result;
+                        };
+                        reader.readAsDataURL(file);
+                    } else {
+                        this.showNotification('Please select a valid image file', 'error');
+                    }
+                }
+            }
+
+            showNotification(message, type = 'success') {
+                const notification = document.getElementById('notification');
+                const notificationText = document.getElementById('notificationText');
+
+                notificationText.textContent = message;
+                notification.className = `notification ${type === 'success' ? 'bg-green-500' : 'bg-red-500'}`;
+                notification.classList.add('show');
+
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+
+            setupValidation() {
+                // Add validation styling
+                const style = document.createElement('style');
+                style.textContent = `
+                    .border-red-500 {
+                        border-color: #ef4444 !important;
+                    }
+                    .notification.bg-red-500 {
+                        background-color: #ef4444;
+                    }
+                    .notification.bg-green-500 {
+                        background-color: #10b981;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        // Initialize the profile manager when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new ProfileManager();
+        });
+
+        // Add some interactive animations
+        document.addEventListener('DOMContentLoaded', () => {
+            // Animate skill bars on scroll
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const progressBars = entry.target.querySelectorAll('.progress-fill');
+                        progressBars.forEach(bar => {
+                            const width = bar.style.width;
+                            bar.style.width = '0%';
+                            setTimeout(() => {
+                                bar.style.width = width;
+                            }, 100);
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            const skillsSection = document.getElementById('skills');
+            if (skillsSection) {
+                observer.observe(skillsSection);
+            }
+
+            // Add hover effects to social links
+            document.querySelectorAll('.social-link').forEach(link => {
+                link.addEventListener('mouseenter', function () {
+                    this.style.transform = 'translateY(-2px)';
+                });
+
+                link.addEventListener('mouseleave', function () {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>
